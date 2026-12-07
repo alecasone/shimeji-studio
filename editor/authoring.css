@@ -1,0 +1,56 @@
+.au-form { min-width: 0; }
+.au-form .au-group { display: grid; align-items: start; min-width: 0; margin: 0; border: 0; padding: 0; gap: 10px; }
+.au-form [hidden] { display: none; }
+.au-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.au-form label, .au-form input, .au-form select { min-width: 0; }
+.au-section-title, .au-tools { display: flex; align-items: center; gap: 8px; }
+.au-section-title h3 { font-size: .92rem; margin: 0; }
+.au-count { color: var(--muted); margin-left: auto; font: .76rem var(--mono); }
+.au-strip, .au-grid {
+  scrollbar-color: var(--line) transparent;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  gap: 6px;
+  padding: 6px;
+}
+.au-strip { display: flex; min-width: 0; overflow-x: auto; min-height: 65px; align-items: center; }
+.au-tile {
+  appearance: none;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 4px;
+  padding: 4px;
+  font: .75rem var(--mono);
+  cursor: pointer;
+}
+.au-strip .au-tile { min-width: 47px; flex: none; }
+.au-tile[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--panel) 85%, var(--accent)); }
+.au-tile:hover, .au-tile:focus-visible { border-color: var(--accent); }
+.au-tile img { width: 100%; height: 36px; object-fit: contain; image-rendering: pixelated; }
+.au-tile span { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.au-library summary { cursor: pointer; color: var(--text); font-size: .88rem; }
+.au-library input { margin: 7px 0; width: 100%; }
+.au-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(77px, 1fr));
+  max-height: 160px;
+  min-height: 64px;
+  overflow: auto;
+}
+.au-help { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+.au-error { margin: 0; color: #ffb2ab; line-height: 1.45; font-size: .875rem; }
+.au-steps { display: grid; gap: 8px; }
+.au-step { display: flex; flex-wrap: wrap; align-items: end; gap: 7px; padding: 9px; border: 1px solid var(--line); border-radius: 6px; }
+.au-step label { flex: 1 1 150px; }
+.au-group > button, .au-remove-step { justify-self: start; width: fit-content; }
+@media (max-width: 480px) {
+  .au-columns { grid-template-columns: 1fr; gap: 8px; }
+  .au-grid { max-height: 134px; }
+}

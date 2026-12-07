@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#171b20" />
+    <title>Shimeji Studio · Action editor</title>
+    <link rel="icon" href="img/icon.png" />
+    <link rel="stylesheet" href="editor/studio.css" />
+    <link rel="stylesheet" href="editor/inspectors.css" />
+    <link rel="stylesheet" href="runtime/playground.css" />
+    <link rel="stylesheet" href="editor/authoring.css" />
+    <script defer src="editor/bundled.js"></script>
+    <script defer src="editor/pack.js"></script>
+    <script defer src="editor/zip-import.js"></script>
+    <script defer src="editor/model.js"></script>
+    <script defer src="editor/drafts.js"></script>
+    <script defer src="editor/icons.js"></script>
+    <script defer src="editor/scene.js"></script>
+    <script defer src="editor/inspectors.js"></script>
+    <script defer src="editor/action-editor.js"></script>
+    <script defer src="runtime/expression.js"></script>
+    <script defer src="runtime/engine.js"></script>
+    <script defer src="runtime/sprites.js"></script>
+    <script defer src="runtime/playground.js"></script>
+    <script defer src="editor/authoring.js"></script>
+    <script defer src="editor/studio.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <button
+        class="icon-button mobile-menu"
+        type="button"
+        data-cmd="menu"
+        aria-label="Toggle navigation"
+        aria-controls="sidebar"
+      >
+        <i data-icon="menu"></i>
+      </button>
+      <a class="brand" href="#actions" aria-label="Shimeji Studio action editor">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
+          <rect width="32" height="32" rx="7" fill="#a8ebba" />
+          <path fill="#254b3c" d="M6 16h2v-4h3V9h3v3h5V8h3v4h2v4h2v8h-3v2h-4v-2h-7v2H8v-3H6z" />
+          <path fill="#ebffdf" d="M10 16h3v4h-3zm9 0h3v4h-3z" />
+          <path fill="#779e7c" d="M14 21h4v2h-4z" /></svg
+        ><span>Shimeji <b>Studio</b></span>
+      </a>
+      <div class="top-tools">
+        <span id="draft-status" class="draft-status"
+          ><i data-icon="drive" data-size="15"></i><span>Local workspace</span></span
+        >
+        <span class="tool-divider"></span>
+        <button
+          class="icon-button"
+          id="undo"
+          data-cmd="undo"
+          title="Undo (Ctrl+Z)"
+          aria-label="Undo"
+          disabled
+        >
+          <i data-icon="undo"></i>
+        </button>
+        <button
+          class="icon-button"
+          id="redo"
+          data-cmd="redo"
+          title="Redo (Ctrl+Shift+Z)"
+          aria-label="Redo"
+          disabled
+        >
+          <i data-icon="redo"></i>
+        </button>
+        <span class="tool-divider"></span>
+        <button class="button secondary" data-cmd="open" aria-label="Open pack">
+          <i data-icon="folder-open"></i><span>Open pack</span>
+        </button>
+        <button class="button primary" id="export" data-cmd="export">
+          <i data-icon="export"></i><span>Export pack</span>
+        </button>
+      </div>
+    </header>
+    <div class="shell">
+      <button class="nav-backdrop" data-cmd="menu" aria-label="Close navigation"></button>
+      <aside id="sidebar">
+        <div class="project-block">
+          <p class="eyebrow">Character pack</p>
+          <button id="pack-picker" data-cmd="packs" class="pack-picker">
+            <span class="pack-avatar"><img id="pack-avatar" alt="" /></span
+            ><span id="pack-name">Sword Kirby</span><i data-icon="chevron-down" data-size="15"></i>
+          </button>
+        </div>
+        <nav aria-label="Workspace">
+          <button data-view="actions"><i data-icon="clapper"></i>Action editor</button>
+          <button data-view="behaviors"><i data-icon="sliders"></i>Behaviors</button>
+          <button data-view="sprites"><i data-icon="grid"></i>Sprite library</button>
+          <button data-view="playground"><i data-icon="play"></i>Playground</button>
+        </nav>
+        <section class="action-browser" aria-label="Action browser">
+          <div class="sidebar-label">
+            <span class="eyebrow">Actions</span><span class="count" id="action-count"></span
+            ><button class="icon-button" data-cmd="new-action" title="New action" aria-label="New action">
+              <i data-icon="plus" data-size="16"></i>
+            </button>
+          </div>
+          <label class="search"
+            ><i data-icon="search" data-size="15"></i
+            ><input id="action-search" type="search" placeholder="Find action…" aria-label="Find action"
+          /></label>
+          <div id="action-list"></div>
+        </section>
+        <button class="sidebar-help" data-cmd="help">
+          <i data-icon="keyboard" data-size="17"></i> Keyboard shortcuts
+        </button>
+      </aside>
+      <main id="main">
+        <div class="breadcrumbs">
+          <i data-icon="box" data-size="15"></i><span id="crumb-pack">Sword Kirby</span
+          ><i data-icon="chevron-right" data-size="13"></i><span id="crumb-view">Action editor</span>
+        </div>
+        <div id="view"></div>
+      </main>
+    </div>
+    <footer class="statusbar">
+      <span><b class="status-dot"></b><span id="footer-status">Ready</span></span
+      ><span id="pack-stats"></span>
+    </footer>
+    <dialog id="dialog"><div id="dialog-inner"></div></dialog>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <input type="file" id="pack-input" webkitdirectory multiple hidden />
+    <input type="file" id="zip-input" accept=".zip,application/zip" hidden />
+    <input type="file" id="sprite-input" accept="image/png,.png" multiple hidden />
+    <noscript>Enable JavaScript to open Shimeji Studio.</noscript>
+  </body>
+</html>
