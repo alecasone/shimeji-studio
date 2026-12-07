@@ -4,7 +4,9 @@ Double-click **Start Shimeji.cmd** in the project folder. The included x64 playe
 
 To play edits from Shimeji Studio, export the character ZIP and use **Open character ZIP…** in the player menu. **Open character folder…** also accepts an extracted character or installation. You can drop a ZIP or folder onto the launcher in File Explorer, or pass its path on the command line.
 
-The player uses the same JavaScript interpreter and XML files as the browser playground. A hidden WebView2 runs the engine. Windows draws the sprites as transparent topmost windows and routes clicks through their empty pixels. The player simulates the cursor and the boundaries of the primary work area. Application-window interactions depend on the capabilities of the shared engine.
+Set Kirby down just above the top edge of a visible window to make him sit. Moving the window carries him along. Minimizing or closing it lets him fall. Release him while moving to play the pack's throw and landing animations.
+
+The player uses the same JavaScript interpreter and XML files as the browser playground. A hidden WebView2 runs the engine. Windows draws the sprites as transparent topmost windows and routes clicks through their empty pixels. The player tracks visible application window edges on the primary display.
 
 ## Requirements
 

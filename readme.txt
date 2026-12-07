@@ -22,6 +22,8 @@ Live preview plays the selected frame sequence in place. Playtest runs the
 selected action in the new engine. In Playground, watch automatic behaviors,
 trigger an action or behavior, add mascots, drag and throw them, or pause
 and advance one tick at a time. Edit this action returns to its definition.
+Enable Show test window to try window landings. Drag its title bar or
+focus it and use the arrow keys to move a perched mascot.
 
 ==== Windows desktop player ====
 
@@ -31,12 +33,14 @@ Desktop Runtime (x64) and Microsoft Edge WebView2. Right-click the mascot
 or its tray icon to run an action, add or remove a mascot, toggle sound,
 open a character ZIP/folder, or exit.
 You can also drop an exported ZIP on Start Shimeji.cmd.
+Set Kirby down gently above a visible window's top edge to sit him there.
+He rides along when you move the window and falls if you close or minimize it.
 
 The new engine implements timing, movement, action sequences, conditional
 selection, weighted transitions, dragging, throwing, and breeding. It
 interprets arithmetic, comparisons, boolean conditions, Math helpers and
 mascot environment properties from XML. Legacy Java extensions, unrestricted
-JavaScript and operations on other applications' windows require a compatible
+JavaScript and actions that move or throw application windows require a compatible
 Shimeji-ee runtime. Their XML remains available when exporting a pack.
 
 The editor saves drafts in this browser. Use the character pack menu to

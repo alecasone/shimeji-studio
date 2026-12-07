@@ -60,6 +60,52 @@
       height: (surface.clientHeight * 0.8) / scale(),
     });
     const engine = new ShimejiEngine(model, { ...measure(), maxPets: 8, onWarning: warn });
+    const testWindow = create('div', 'world-test-window');
+    const titleBar = create('div', 'world-test-title', 'Test window');
+    titleBar.tabIndex = 0;
+    titleBar.setAttribute('role', 'group');
+    titleBar.setAttribute('aria-label', 'Test window. Drag or use arrow keys to move.');
+    testWindow.append(titleBar);
+    testWindow.hidden = true;
+    surface.append(testWindow);
+    let windowX = 0.2, windowY = 0.58, windowDrag = null;
+    function updateWindow() {
+      if (testWindow.hidden) {
+        engine.setWindows([]);
+        return;
+      }
+      const { width, height } = engine;
+      const left = windowX * width, top = windowY * height;
+      const w = width * 0.46, h = height * 0.25, zoom = scale();
+      Object.assign(testWindow.style, {
+        left: inset() + left * zoom + 'px', top: top * zoom + 'px',
+        width: w * zoom + 'px', height: h * zoom + 'px',
+      });
+      engine.setWindows([{ id: 'preview', left, top, right: left + w, bottom: top + h }]);
+    }
+    function moveWindow(x, y) {
+      windowX = Math.max(0, Math.min(0.54, x));
+      windowY = Math.max(engine.top / engine.height, Math.min(0.75, y));
+      updateWindow();
+      draw();
+    }
+    titleBar.onpointerdown = (e) => {
+      if (e.button !== 0 || windowDrag) return;
+      windowDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: windowX, top: windowY };
+      titleBar.setPointerCapture(e.pointerId);
+    };
+    titleBar.onpointermove = (e) => {
+      if (windowDrag?.id !== e.pointerId) return;
+      moveWindow(windowDrag.left + (e.clientX - windowDrag.x) / (scale() * engine.width),
+        windowDrag.top + (e.clientY - windowDrag.y) / (scale() * engine.height));
+    };
+    titleBar.onlostpointercapture = () => { windowDrag = null; };
+    titleBar.onkeydown = (e) => {
+      const delta = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key];
+      if (!delta) return;
+      e.preventDefault();
+      moveWindow(windowX + delta[0] / engine.width, windowY + delta[1] / engine.height);
+    };
     const petChooser = select('Mascot', []);
     const mode = select('Run', 'Action Behavior'.split(' '));
     const target = select('Action', []);
@@ -129,7 +175,16 @@
       'text-button',
     );
     body.append(petChooser.wrap, mode.wrap, target.wrap, run, edit, label, notices);
-    const help = create('p', 'world-help', 'Drag a mascot to pick it up. Release while moving to throw it.');
+    const windowOption = create('label', 'world-window-option');
+    const showWindow = create('input');
+    showWindow.type = 'checkbox';
+    showWindow.onchange = () => {
+      testWindow.hidden = !showWindow.checked;
+      updateWindow();
+      draw();
+    };
+    windowOption.append(showWindow, 'Show test window');
+    const help = create('p', 'world-help', 'Set a mascot down on the window to perch. Release while moving to throw it.');
     const desktop = create('details', 'world-desktop');
     const instructions = create(
       'p',
@@ -141,7 +196,7 @@
       instructions,
       button('Export pack ZIP', 'export', openExport, 'text-button'),
     );
-    body.append(help, desktop);
+    body.append(windowOption, help, desktop);
     const pause = button('Pause', 'pause', togglePause),
       next = button('Step', 'next', () => {
         if (!paused) togglePause();
@@ -187,49 +242,55 @@
       return { x: (e.clientX - rect.left - inset()) / scale(), y: (e.clientY - rect.top) / scale() };
     }
     function startDrag(e, p) {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || dragging) return;
+      const point = worldPoint(e);
+      if (!sprites.contains(p, point)) {
+        p = [...engine.pets].reverse().find((other) => sprites.contains(other, point));
+        if (!p) return;
+      }
       e.preventDefault();
       selected = p.id;
-      const point = worldPoint(e);
       dragging = {
         pet: p,
         id: e.pointerId,
-        start: point,
-        dx: p.x - point.x,
-        dy: p.y - point.y,
         last: point,
         time: performance.now(),
         vx: 0,
         vy: 0,
-        moved: false,
       };
       surface.setPointerCapture(e.pointerId);
+      engine.drag(p, point.x, point.y);
       draw();
     }
     surface.onpointermove = (e) => {
       const pt = worldPoint(e);
-      engine.cursor(pt.x, pt.y);
-      if (!dragging || dragging.id !== e.pointerId) return;
-      if (!dragging.moved && Math.hypot(pt.x - dragging.start.x, pt.y - dragging.start.y) < 3) return;
-      dragging.moved = true;
+      if (!dragging) {
+        engine.cursor(pt.x, pt.y);
+        return;
+      }
+      if (dragging.id !== e.pointerId) return;
       const now = performance.now(),
         dt = Math.max(8, now - dragging.time);
       dragging.vx = Math.max(-35, Math.min(35, ((pt.x - dragging.last.x) * 40) / dt));
       dragging.vy = Math.max(-35, Math.min(35, ((pt.y - dragging.last.y) * 40) / dt));
       dragging.last = pt;
       dragging.time = now;
-      engine.drag(dragging.pet, pt.x + dragging.dx, pt.y + dragging.dy);
+      engine.drag(dragging.pet, pt.x, pt.y);
       draw();
     };
     surface.onpointerup = surface.onpointercancel = (e) => {
       if (!dragging || dragging.id !== e.pointerId) return;
-      if (dragging.moved) {
-        const fresh = e.type !== 'pointercancel' && performance.now() - dragging.time < 130;
-        engine.release(dragging.pet, fresh ? dragging.vx : 0, fresh ? dragging.vy : 0);
+      const fresh = e.type === 'pointerup' && performance.now() - dragging.time < 130;
+      if (e.type === 'pointerup') {
+        const point = worldPoint(e);
+        engine.drag(dragging.pet, point.x, point.y);
       }
+      engine.release(dragging.pet, fresh ? dragging.vx : 0, fresh ? dragging.vy : 0, sprites.footY(dragging.pet));
+      engine.advance(dragging.pet);
       dragging = null;
       draw();
     };
+    surface.onlostpointercapture = surface.onpointercancel;
     function draw() {
       const ids = engine.pets.map((p) => p.id).join(',');
       if (ids !== previousIds) {
@@ -314,6 +375,7 @@
       paintMeadow(canvas);
       const box = measure();
       engine.resize(box.width, box.height);
+      updateWindow();
       draw();
     });
     observer.observe(surface);

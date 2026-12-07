@@ -234,13 +234,17 @@ globalThis.PackIO = (() => {
     const pack = makePack(name, "", "", new Map(), "folder");
     await addSprite(pack, file, "shime1.png");
     const header = new DataView(await file.slice(0, 24).arrayBuffer());
-    const anchor = Math.floor(header.getUint32(16) / 2) + "," + header.getUint32(20);
+    const centerX = Math.floor(header.getUint32(16) / 2);
+    const height = header.getUint32(20);
+    const anchor = centerX + "," + height;
+    // Shimeji-ee places the virtual anchor 120 pixels below the cursor while held.
+    const heldAnchor = centerX + "," + (120 + Math.floor(height / 4));
     const document = (kind, body) => '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<Mascot xmlns="http://www.group-finity.com/Mascot">\n  <' + kind + '>\n' +
       body.join('\n') + '\n  </' + kind + '>\n</Mascot>\n';
-    const animated = (name, settings, velocity, duration) =>
+    const animated = (name, settings, velocity, duration, imageAnchor = anchor) =>
       '    <Action Name="' + name + '" ' + settings + '>\n      <Animation>\n' +
-      '        <Pose Image="/shime1.png" ImageAnchor="' + anchor + '" Velocity="' + velocity + '" Duration="' + duration + '" />\n' +
+      '        <Pose Image="/shime1.png" ImageAnchor="' + imageAnchor + '" Velocity="' + velocity + '" Duration="' + duration + '" />\n' +
       '      </Animation>\n    </Action>';
     const fall = 'Type="Embedded" Class="com.group_finity.mascot.action.Fall" Gravity="2" RegistanceX="0.06" RegistanceY="0.04"';
     pack.actionsXml = document('ActionList', [
@@ -249,14 +253,14 @@ globalThis.PackIO = (() => {
       '    <Action Name="Wander" Type="Sequence" Loop="false">\n' +
       '      <ActionReference Name="Walk" TargetX="${mascot.environment.workArea.left + Math.random() * mascot.environment.workArea.width}"/>\n    </Action>',
       animated('Fall', fall, '0,0', 4),
-      animated('Dragged', 'Type="Embedded" Class="com.group_finity.mascot.action.Dragged"', '0,0', 4),
+      animated('Dragged', 'Type="Embedded" Class="com.group_finity.mascot.action.Dragged"', '0,0', 4, heldAnchor),
       '    <Action Name="Thrown" Type="Sequence" Loop="false">\n' +
       '      <ActionReference Name="Fall" InitialVX="${mascot.environment.cursor.dx}" InitialVY="${mascot.environment.cursor.dy}"/>\n    </Action>',
       '    <Action Name="ChaseMouse" Type="Sequence" Loop="false">\n' +
       '      <ActionReference Name="Walk" TargetX="#{mascot.environment.cursor.x}" Duration="100"/>\n    </Action>'
     ]);
     pack.behaviorsXml = document('BehaviorList', [
-      '    <Condition Condition="#{mascot.environment.floor.isOn(mascot.anchor)}">',
+      '    <Condition Condition="#{mascot.environment.floor.isOn(mascot.anchor) || mascot.environment.activeIE.topBorder.isOn(mascot.anchor)}">',
       '      <Behavior Name="Stand" Frequency="60"/>',
       '      <Behavior Name="Wander" Frequency="100"/>',
       '    </Condition>',

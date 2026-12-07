@@ -33,9 +33,11 @@
     engine = new ShimejiEngine(model, {
       width: area.width,
       height: area.height,
+      topInset: 0,
       maxPets: 8,
       onWarning: notice,
     });
+    engine.setWindows(area.windows || []);
     const pet = engine.spawn({ x: area.width * 0.58, y: area.height });
     selected = pet.id;
     const walk = model.actions().find((node) => node.getAttribute('Name') === 'Walk');
@@ -100,10 +102,9 @@
     const pet = msg.phase === 'down' ? findPet(msg.id) : drag?.pet;
     if (!pet) return;
     selected = pet.id;
-    engine.cursor(msg.x, msg.y);
     const now = performance.now();
     if (msg.phase === 'down')
-      drag = { pet, x: msg.x, y: msg.y, dx: pet.x - msg.x, dy: pet.y - msg.y, vx: 0, vy: 0, time: now };
+      drag = { pet, x: msg.x, y: msg.y, vx: 0, vy: 0, time: now };
     if (!drag) return;
     if (msg.phase === 'down' || msg.phase === 'move') {
       if (msg.phase === 'move') {
@@ -112,11 +113,13 @@
         drag.vy = Math.max(-35, Math.min(35, ((msg.y - drag.y) * 40) / elapsed));
       }
       Object.assign(drag, { x: msg.x, y: msg.y, time: now });
-      engine.drag(pet, msg.x + drag.dx, msg.y + drag.dy);
+      engine.drag(pet, msg.x, msg.y);
     }
     if (msg.phase === 'up') {
       const moving = now - drag.time < 130;
-      engine.release(pet, moving ? drag.vx : 0, moving ? drag.vy : 0);
+      engine.drag(pet, msg.x, msg.y);
+      engine.release(pet, moving ? drag.vx : 0, moving ? drag.vy : 0, renderer.footY(pet));
+      engine.advance(pet);
       drag = null;
     }
     draw();
@@ -129,8 +132,12 @@
           const resized = area?.width !== msg.width || area?.height !== msg.height;
           area = msg;
           if (!engine) start();
-          else if (resized) engine.resize(msg.width, msg.height);
-          if (msg.cursor) engine.cursor(msg.cursor.x, msg.cursor.y);
+          else {
+            if (resized) engine.resize(msg.width, msg.height);
+            engine.setWindows(msg.windows || []);
+          }
+          // Captured pointer events are authoritative throughout a drag.
+          if (msg.cursor && !drag) engine.cursor(msg.cursor.x, msg.cursor.y);
           engine.tick();
           draw();
           break;

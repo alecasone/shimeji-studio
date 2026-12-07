@@ -117,9 +117,10 @@ internal sealed class PlayerContext : ApplicationContext
     {
         if (!ready) return;
         var area = Area;
+        double scale = Scale;
         var cursor = WorkPoint(Cursor.Position);
-        Post(new { type = "environment", width = area.Width / Scale, height = area.Height / Scale,
-            cursor = new { cursor.x, cursor.y }, scale = Scale });
+        Post(new { type = "environment", width = area.Width / scale, height = area.Height / scale,
+            cursor = new { cursor.x, cursor.y }, scale, windows = DesktopWindows.Read(area, scale) });
     }
 
     private void Post(object message)

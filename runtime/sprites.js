@@ -39,6 +39,36 @@
       };
     }
 
+    coverage(frame) {
+      const image = this.images.get(frame.path);
+      if (this.lastMask?.image === image) return this.lastMask;
+      const canvas = document.createElement('canvas');
+      canvas.width = frame.width;
+      canvas.height = frame.height;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(image, 0, 0);
+      const pixels = ctx.getImageData(0, 0, frame.width, frame.height).data;
+      let lastPixel = frame.width * frame.height - 1;
+      while (lastPixel >= 0 && !pixels[lastPixel * 4 + 3]) lastPixel--;
+      this.lastMask = { image, pixels, bottom: Math.floor(lastPixel / frame.width) + 1 };
+      return this.lastMask;
+    }
+
+    contains(pet, point) {
+      const frame = this.frame(pet);
+      if (!frame) return false;
+      let x = Math.floor(point.x - frame.x);
+      const y = Math.floor(point.y - frame.y);
+      if (x < 0 || x >= frame.width || y < 0 || y >= frame.height) return false;
+      if (frame.flip) x = frame.width - 1 - x;
+      return this.coverage(frame).pixels[(y * frame.width + x) * 4 + 3] !== 0;
+    }
+
+    footY(pet) {
+      const frame = this.frame(pet);
+      if (frame) return frame.y + this.coverage(frame).bottom;
+    }
+
     sound(pet, enabled) {
       if (!pet.pose || this.revisions.get(pet.id) === pet.frameRevision) return;
       this.revisions.set(pet.id, pet.frameRevision);
@@ -62,6 +92,7 @@
     dispose() {
       for (const image of this.images.values()) image.onload = null;
       this.images.clear();
+      this.lastMask = null;
       this.revisions.clear();
       this.silence();
     }

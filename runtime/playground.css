@@ -28,6 +28,29 @@
   height: 100%;
   image-rendering: pixelated;
 }
+.world-test-window {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  border: 1px solid #393e59;
+  border-radius: 3px;
+  background: #dedeea;
+  box-shadow: 2px 3px 0 #32365150;
+}
+.world-test-title {
+  padding: 3px 8px;
+  background: #4b5273;
+  color: #fff;
+  font: 0.73rem var(--mono);
+  cursor: move;
+  user-select: none;
+}
+.world-window-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+}
 .world-pet {
   position: absolute;
   display: block;
